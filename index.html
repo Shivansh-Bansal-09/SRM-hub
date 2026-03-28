@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SRM Hub — Student Clubs Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07070d;--surface:#0f0f18;--card:#13131e;--card2:#17172500;
+  --border:#ffffff10;--border2:#ffffff1a;
+  --accent:#e8ff3c;--accent2:#ff4f7a;--accent3:#3caaff;--accent4:#b97cff;
+  --text:#eeeef8;--muted:#7a7a9a;--radius:16px;
+  --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2a2a40;border-radius:3px}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:16px 5%;background:rgba(7,7,13,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.75rem;letter-spacing:3px;color:var(--accent)}
+.logo span{color:var(--text)}
+.nav-links{display:flex;gap:24px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;letter-spacing:.4px;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-right{display:flex;gap:10px;align-items:center}
+.btn-nav{padding:8px 20px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;border:none}
+.btn-nav.outline{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.btn-nav.outline:hover{background:rgba(255,255,255,.05)}
+.btn-nav.fill{background:var(--accent);color:#000;box-shadow:0 0 20px rgba(232,255,60,.2)}
+.btn-nav.fill:hover{opacity:.88;transform:translateY(-1px)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none}
+.hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .3s;display:block}
+.mobile-menu{display:none;position:fixed;inset:0;background:rgba(7,7,13,.97);z-index:199;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text);text-decoration:none;font-family:'Syne',sans-serif;font-size:2rem;font-weight:700}
+
+/* ══ PAGE SYSTEM ══ */
+.page{display:none;min-height:100vh;padding-top:72px}
+.page.active{display:block}
+
+/* ══ HERO ══ */
+#page-home{padding-top:0}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 5% 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 65% 15%,rgba(232,255,60,.07),transparent 65%),radial-gradient(ellipse 55% 65% at 15% 80%,rgba(255,79,122,.08),transparent 65%),radial-gradient(ellipse 45% 45% at 85% 75%,rgba(60,170,255,.06),transparent 65%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:55px 55px;mask-image:radial-gradient(ellipse 75% 75% at 50% 50%,black,transparent)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(232,255,60,.08);border:1px solid rgba(232,255,60,.2);color:var(--accent);border-radius:50px;padding:6px 18px;font-size:.78rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:28px;position:relative;z-index:1;animation:fadeUp .7s ease both}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,11vw,8.5rem);line-height:.92;letter-spacing:1px;position:relative;z-index:1;animation:fadeUp .7s .08s ease both}
+.hero h1 em{color:var(--accent);font-style:normal;display:block}
+.hero-sub{max-width:540px;color:var(--muted);font-size:1rem;line-height:1.75;margin:22px auto 38px;position:relative;z-index:1;animation:fadeUp .7s .16s ease both}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;animation:fadeUp .7s .24s ease both}
+.btn-hero-primary{background:var(--accent);color:#000;padding:14px 34px;border-radius:50px;font-weight:700;font-size:.95rem;text-decoration:none;transition:all .2s;box-shadow:0 0 35px rgba(232,255,60,.25);border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(232,255,60,.4)}
+.btn-hero-outline{border:1px solid var(--border2);color:var(--text);padding:14px 34px;border-radius:50px;font-weight:500;font-size:.95rem;text-decoration:none;transition:all .2s;cursor:pointer;font-family:'DM Sans',sans-serif;background:none}
+.btn-hero-outline:hover{background:rgba(255,255,255,.04);border-color:var(--muted)}
+.hero-stats{display:flex;gap:48px;margin-top:70px;position:relative;z-index:1;border-top:1px solid var(--border);padding-top:40px;animation:fadeUp .7s .32s ease both;flex-wrap:wrap;justify-content:center}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--accent);line-height:1}
+.stat-l{font-size:.78rem;color:var(--muted);margin-top:3px;letter-spacing:.5px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ SECTIONS ══ */
+section{padding:90px 5%}
+.s-tag{display:inline-block;background:rgba(255,255,255,.04);border:1px solid var(--border2);color:var(--muted);border-radius:50px;padding:5px 16px;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.s-title{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4.5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:14px}
+.s-sub{color:var(--muted);line-height:1.75;max-width:510px}
+
+/* ══ CLUBS ══ */
+#page-clubs{background:var(--surface)}
+.clubs-hdr{text-align:center;margin-bottom:50px}
+.clubs-hdr .s-sub{margin:0 auto}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:44px}
+.f-btn{padding:8px 18px;border-radius:50px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.83rem;transition:all .2s}
+.f-btn.active,.f-btn:hover{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.clubs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.club-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:all .25s;cursor:pointer;position:relative;overflow:hidden}
+.club-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cc,transparent) 0%,transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none}
+.club-card:hover{transform:translateY(-5px);border-color:var(--border2);box-shadow:0 18px 45px rgba(0,0,0,.5)}
+.club-card:hover::after{opacity:1}
+.cc-icon{font-size:2rem;margin-bottom:16px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);border-radius:12px;border:1px solid var(--border)}
+.cc-cat{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:7px}
+.cc-name{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:9px}
+.cc-desc{color:var(--muted);font-size:.85rem;line-height:1.6;margin-bottom:18px}
+.cc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.cc-tag{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:50px;padding:3px 11px;font-size:.73rem;color:var(--muted)}
+.cc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.cc-members{font-size:.8rem;color:var(--muted)}
+.cc-join{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:50px;padding:6px 16px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.cc-join:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* ══ EVENTS ══ */
+#page-events{background:var(--bg)}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:48px}
+.ev-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .2s}
+.ev-card:hover{transform:translateY(-4px)}
+.ev-banner{height:5px;background:linear-gradient(90deg,var(--ec1),var(--ec2))}
+.ev-body{padding:22px}
+.ev-date{font-size:.73rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.ev-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.ev-desc{color:var(--muted);font-size:.84rem;line-height:1.6;margin-bottom:14px}
+.ev-meta{display:flex;gap:12px;flex-wrap:wrap}
+.ev-tag{font-size:.74rem;color:var(--muted)}
+.ev-spots{font-size:.75rem;font-weight:600;margin-top:10px}
+.ev-spots.full{color:var(--danger)}
+.ev-spots.avail{color:var(--success)}
+.ev-btn{margin-top:14px;width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border2);color:var(--text);border-radius:50px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s}
+.ev-btn:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.ev-btn:disabled{opacity:.4;cursor:not-allowed}
+.ev-btn:disabled:hover{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--border2)}
+
+/* ══ REGISTER ══ */
+#page-register{background:var(--surface)}
+.reg-layout{display:grid;grid-template-columns:1fr 1.5fr;gap:56px;align-items:start}
+.reg-info .s-sub{margin-bottom:32px}
+.steps-list{display:flex;flex-direction:column;gap:16px}
+.step-item{display:flex;gap:14px;align-items:flex-start}
+.step-dot{width:30px;height:30px;border-radius:50%;background:rgba(232,255,60,.1);border:1px solid rgba(232,255,60,.25);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--accent);flex-shrink:0;margin-top:2px}
+.step-item p{color:var(--muted);font-size:.87rem;line-height:1.6}
+.step-item strong{color:var(--text)}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:36px}
+.form-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:26px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fg label{font-size:.8rem;color:var(--muted);font-weight:500}
+.fg input,.fg select,.fg textarea{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;transition:border-color .2s;outline:none;-webkit-appearance:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(232,255,60,.4);box-shadow:0 0 0 3px rgba(232,255,60,.05)}
+.fg select option{background:#1a1a28}
+.fg textarea{resize:vertical;min-height:85px}
+.fg input.err,.fg select.err,.fg textarea.err{border-color:var(--danger)}
+.err-msg{font-size:.75rem;color:var(--danger);margin-top:3px}
+.chk-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chk-item{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border2);border-radius:50px;padding:6px 13px;cursor:pointer;font-size:.8rem;color:var(--muted);transition:all .2s;user-select:none}
+.chk-item.on{background:rgba(232,255,60,.1);border-color:rgba(232,255,60,.3);color:var(--accent)}
+.submit-btn{width:100%;padding:14px;background:var(--accent);color:#000;border:none;border-radius:50px;font-family:'Syne',sans-serif;font-size:.97rem;font-weight:800;cursor:pointer;transition:all .2s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.submit-btn:hover{opacity:.88;transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══ AI RECOMMENDER ══ */
+.ai-section{background:var(--bg);border-top:1px solid var(--border);padding:90px 5%}
+.ai-card{background:linear-gradient(135deg,rgba(232,255,60,.05) 0%,rgba(60,170,255,.04) 50%,rgba(185,124,255,.04) 100%);border:1px solid rgba(232,255,60,.15);border-radius:24px;padding:48px;max-width:780px;margin:0 auto;text-align:center}
+.ai-icon{font-size:3rem;margin-bottom:20px}
+.ai-card h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:12px}
+.ai-card p{color:var(--muted);line-height:1.7;margin-bottom:28px}
+.ai-input-row{display:flex;gap:10px;max-width:560px;margin:0 auto}
+.ai-input{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:50px;padding:12px 22px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.92rem;outline:none;transition:border-color .2s}
+.ai-input:focus{border-color:rgba(232,255,60,.4)}
+.ai-btn{background:var(--accent);color:#000;border:none;border-radius:50px;padding:12px 26px;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;font-size:.88rem}
+.ai-btn:hover{opacity:.88}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-result{margin-top:28px;text-align:left;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:24px;display:none}
+.ai-result h4{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px;font-size:.95rem;color:var(--accent)}
+.ai-result p{color:var(--muted);font-size:.88rem;line-height:1.7}
+.ai-typing{display:flex;gap:5px;align-items:center;padding:8px 0}
+.ai-typing span{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:bounce .9s infinite}
+.ai-typing span:nth-child(2){animation-delay:.15s}
+.ai-typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}
+
+/* ══ ADMIN DASHBOARD ══ */
+#page-admin{background:var(--bg)}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:14px}
+.admin-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:36px}
+.admin-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.admin-stat .num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;line-height:1;margin-bottom:4px}
+.admin-stat .lbl{color:var(--muted);font-size:.8rem}
+.admin-stat.a1 .num{color:var(--accent)}
+.admin-stat.a2 .num{color:var(--accent3)}
+.admin-stat.a3 .num{color:var(--accent2)}
+.admin-stat.a4 .num{color:var(--accent4)}
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.table-head h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.search-box{background:var(--surface);border:1px solid var(--border2);border-radius:50px;padding:7px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.83rem;outline:none;width:200px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;padding:12px 18px;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface)}
+.tbl td{padding:14px 18px;font-size:.86rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.status-badge{display:inline-block;padding:3px 11px;border-radius:50px;font-size:.72rem;font-weight:600}
+.status-badge.pending{background:rgba(245,158,11,.12);color:var(--warning);border:1px solid rgba(245,158,11,.25)}
+.status-badge.approved{background:rgba(34,197,94,.1);color:var(--success);border:1px solid rgba(34,197,94,.2)}
+.status-badge.rejected{background:rgba(239,68,68,.1);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+.action-btns{display:flex;gap:6px}
+.act-btn{padding:4px 12px;border-radius:50px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-size:.75rem;font-family:'DM Sans',sans-serif;transition:all .2s}
+.act-btn.approve:hover{background:var(--success);color:#000;border-color:var(--success)}
+.act-btn.reject:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.act-btn.delete:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.empty-row{text-align:center;color:var(--muted);padding:32px;font-size:.88rem}
+
+/* ══ TOAST ══ */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px 20px;font-size:.88rem;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slideIn .3s ease;max-width:320px}
+.toast.success{border-color:rgba(34,197,94,.3)}
+.toast.error{border-color:rgba(239,68,68,.3)}
+.toast.info{border-color:rgba(60,170,255,.3)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ══ MODAL ══ */
+.modal-ov{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-ov.show{opacity:1;pointer-events:all}
+.modal-box{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:44px 38px;max-width:440px;width:90%;text-align:center;transform:scale(.92);transition:transform .3s}
+.modal-ov.show .modal-box{transform:scale(1)}
+.modal-icon{font-size:3rem;margin-bottom:14px}
+.modal-box h3{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;margin-bottom:10px}
+.modal-box p{color:var(--muted);line-height:1.65;margin-bottom:22px;font-size:.92rem}
+.modal-id{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--accent);letter-spacing:3px;display:block;margin-bottom:18px}
+.modal-close{background:var(--accent);color:#000;border:none;border-radius:50px;padding:12px 30px;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;font-size:.92rem}
+
+/* ══ ADVANTAGES ══ */
+#page-advantages{background:var(--bg)}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:48px}
+.adv-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:border-color .2s}
+.adv-card:hover{border-color:rgba(232,255,60,.2)}
+.adv-num{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--accent);opacity:.25;line-height:1;margin-bottom:10px}
+.adv-card h3{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.adv-card p{color:var(--muted);font-size:.87rem;line-height:1.65}
+.adv-icon{font-size:1.6rem;margin-bottom:10px}
+
+/* ══ FOOTER ══ */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:56px 5% 28px}
+.ft{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:36px;margin-bottom:40px}
+.ft-brand .logo{font-size:1.4rem;display:block;margin-bottom:12px}
+.ft-brand p{color:var(--muted);font-size:.85rem;line-height:1.65}
+.ft-col h4{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;font-size:.9rem}
+.ft-col a{display:block;color:var(--muted);text-decoration:none;font-size:.85rem;margin-bottom:9px;transition:color .2s;cursor:pointer}
+.ft-col a:hover{color:var(--text)}
+.ft-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:.8rem}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:960px){.reg-layout{grid-template-columns:1fr}.ft{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){
+  nav{padding:14px 5%}
+  .nav-links,.nav-right{display:none}
+  .hamburger{display:flex}
+  .hero-stats{gap:24px}
+  .form-row{grid-template-columns:1fr}
+  .ft{grid-template-columns:1fr}
+  .ft-bottom{flex-direction:column;text-align:center}
+  .ai-input-row{flex-direction:column}
+  .admin-header{flex-direction:column;align-items:flex-start}
+  .tbl{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="logo" onclick="showPage('home')" style="cursor:pointer">SRM<span>HUB</span></span>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" style="cursor:pointer">Home</a></li>
+    <li><a onclick="showPage('clubs')" style="cursor:pointer">Clubs</a></li>
+    <li><a onclick="showPage('events')" style="cursor:pointer">Events</a></li>
+    <li><a onclick="showPage('advantages')" style="cursor:pointer">Benefits</a></li>
+    <li><a onclick="showPage('register')" style="cursor:pointer">Register</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-nav outline" onclick="showPage('admin')">Admin</button>
+    <button class="btn-nav fill" onclick="showPage('register')">Join a Club</button>
+  </div>
+  <button class="hamburger" onclick="toggleMobile()"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="showPage('home');toggleMobile()">Home</a>
+  <a onclick="showPage('clubs');toggleMobile()">Clubs</a>
+  <a onclick="showPage('events');toggleMobile()">Events</a>
+  <a onclick="showPage('advantages');toggleMobile()">Benefits</a>
+  <a onclick="showPage('register');toggleMobile()">Register</a>
+  <a onclick="showPage('admin');toggleMobile()">Admin</a>
+</div>
+
+<!-- ════ HOME ════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-badge"><div class="pulse"></div>SRM University — Student Hub</div>
+    <h1>DISCOVER YOUR<em>COMMUNITY</em></h1>
+    <p class="hero-sub">Explore 30+ clubs across technology, arts, culture, sports and leadership. Find your passion, build skills, and make lifelong connections.</p>
+    <div class="hero-btns">
+      <button class="btn-hero-primary" onclick="showPage('clubs')">Explore Clubs</button>
+      <button class="btn-hero-outline" onclick="showPage('register')">Apply Now →</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-n" id="stat-clubs">30+</div><div class="stat-l">Active Clubs</div></div>
+      <div><div class="stat-n" id="stat-members">4K+</div><div class="stat-l">Student Members</div></div>
+      <div><div class="stat-n" id="stat-events">120+</div><div class="stat-l">Events / Year</div></div>
+      <div><div class="stat-n" id="stat-regs">0</div><div class="stat-l">Registrations Today</div></div>
+    </div>
+  </section>
+
+  <!-- AI RECOMMENDER on home -->
+  <div class="ai-section">
+    <div class="ai-card">
+      <div class="ai-icon">🤖</div>
+      <h2>AI Club Recommender</h2>
+      <p>Not sure which club to join? Tell us about your interests, skills, or career goals and our AI will recommend the perfect clubs for you.</p>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiInput" placeholder="e.g. I love coding, want to start a startup..." onkeydown="if(event.key==='Enter')getAIRec()"/>
+        <button class="ai-btn" id="aiBtnHome" onclick="getAIRec()">✨ Recommend</button>
+      </div>
+      <div class="ai-result" id="aiResult">
+        <h4>🤖 AI Recommendation</h4>
+        <div id="aiText"><div class="ai-typing"><span></span><span></span><span></span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CLUBS ════ -->
+<div id="page-clubs" class="page">
+  <section>
+    <div class="clubs-hdr">
+      <div class="s-tag">Explore</div>
+      <h2 class="s-title">Our Club Categories</h2>
+      <p class="s-sub">From competitive coding to classical dance — there's a club for every interest at SRM.</p>
+    </div>
+    <div class="filter-bar">
+      <button class="f-btn active" onclick="filterClubs('all',this)">All Clubs</button>
+      <button class="f-btn" onclick="filterClubs('tech',this)">⚙️ Technical</button>
+      <button class="f-btn" onclick="filterClubs('arts',this)">🎨 Arts & Culture</button>
+      <button class="f-btn" onclick="filterClubs('sports',this)">🏆 Sports</button>
+      <button class="f-btn" onclick="filterClubs('social',this)">🤝 Social Impact</button>
+      <button class="f-btn" onclick="filterClubs('media',this)">📸 Media</button>
+      <button class="f-btn" onclick="filterClubs('leadership',this)">🚀 Leadership</button>
+    </div>
+    <div class="clubs-grid" id="clubsGrid"></div>
+  </section>
+</div>
+
+<!-- ════ EVENTS ════ -->
+<div id="page-events" class="page">
+  <section>
+    <div class="s-tag">Upcoming</div>
+    <h2 class="s-title">Events & Competitions</h2>
+    <p class="s-sub">Register for exciting upcoming events. Spots are limited — act fast!</p>
+    <div class="events-grid" id="eventsGrid"></div>
+  </section>
+</div>
+
+<!-- ════ ADVANTAGES ════ -->
+<div id="page-advantages" class="page">
+  <section>
+    <div style="text-align:center;margin-bottom:50px">
+      <div class="s-tag">Why Join</div>
+      <h2 class="s-title">Benefits of Joining a Club</h2>
+      <p class="s-sub" style="margin:0 auto">Club membership is your launchpad for skills, network, and career growth.</p>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-card"><div class="adv-num">01</div><div class="adv-icon">🛠️</div><h3>Skill Development</h3><p>Gain hands-on experience through workshops, hackathons, and real-world projects that go far beyond classroom learning.</p></div>
+      <div class="adv-card"><div class="adv-num">02</div><div class="adv-icon">🔗</div><h3>Networking & Industry Connect</h3><p>Meet industry experts, alumni mentors, and like-minded peers who can open doors to internships and careers.</p></div>
+      <div class="adv-card"><div class="adv-num">03</div><div class="adv-icon">📄</div><h3>Resume & Portfolio Boost</h3><p>Club activities, event management, and project work translate directly into impressive resume achievements.</p></div>
+      <div class="adv-card"><div class="adv-num">04</div><div class="adv-icon">🏅</div><h3>Leadership Opportunities</h3><p>Take charge as a team lead, event coordinator, or club officer. Build leadership skills employers seek.</p></div>
+      <div class="adv-card"><div class="adv-num">05</div><div class="adv-icon">🎓</div><h3>Certificates & Recognition</h3><p>Earn verified certificates for participation, wins, and contributions recognized by SRM University.</p></div>
+      <div class="adv-card"><div class="adv-num">06</div><div class="adv-icon">💡</div><h3>Innovation & Creativity</h3><p>Access labs, studios, and maker spaces. Prototype ideas, launch projects, and compete nationally.</p></div>
+      <div class="adv-card"><div class="adv-num">07</div><div class="adv-icon">🌍</div><h3>Global Exposure</h3><p>Represent SRM at national conferences, MUNs, tech summits, and cultural exchanges across India and abroad.</p></div>
+      <div class="adv-card"><div class="adv-num">08</div><div class="adv-icon">🧠</div><h3>Mentorship Programs</h3><p>Get mentored by industry professionals and senior students who guide your academic and career journey.</p></div>
+      <div class="adv-card"><div class="adv-num">09</div><div class="adv-icon">❤️</div><h3>Friendships & Memories</h3><p>Build friendships that last a lifetime. The bonds formed in clubs are often the strongest from your college years.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ════ REGISTER ════ -->
+<div id="page-register" class="page">
+  <section>
+    <div class="reg-layout">
+      <div class="reg-info">
+        <div class="s-tag">Apply</div>
+        <h2 class="s-title">Join a Club Today</h2>
+        <p class="s-sub">Fill in your details and our coordinators will reach out within 24 hours.</p>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-dot">1</div><p><strong>Fill the form</strong><br>Share your details and club preferences.</p></div>
+          <div class="step-item"><div class="step-dot">2</div><p><strong>Confirmation</strong><br>Receive your registration ID and coordinator contact.</p></div>
+          <div class="step-item"><div class="step-dot">3</div><p><strong>Orientation</strong><br>Attend the club orientation and meet your team.</p></div>
+          <div class="step-item"><div class="step-dot">4</div><p><strong>Start Your Journey</strong><br>Participate in events, projects and workshops!</p></div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-title">Club Registration Form</div>
+        <div class="form-row">
+          <div class="fg"><label>First Name *</label><input type="text" id="fname" placeholder="Arun"/><div class="err-msg" id="err-fname"></div></div>
+          <div class="fg"><label>Last Name *</label><input type="text" id="lname" placeholder="Kumar"/><div class="err-msg" id="err-lname"></div></div>
+        </div>
+        <div class="fg"><label>SRM Email *</label><input type="email" id="email" placeholder="ra1234@srmist.edu.in"/><div class="err-msg" id="err-email"></div></div>
+        <div class="form-row">
+          <div class="fg"><label>Registration Number *</label><input type="text" id="regno" placeholder="RA2211004012345"/><div class="err-msg" id="err-regno"></div></div>
+          <div class="fg"><label>Year of Study *</label>
+            <select id="year"><option value="">Select year</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+            <div class="err-msg" id="err-year"></div>
+          </div>
+        </div>
+        <div class="fg"><label>Department *</label>
+          <select id="dept"><option value="">Select department</option><option>Computer Science & Engineering</option><option>Electronics & Communication</option><option>Mechanical Engineering</option><option>Civil Engineering</option><option>Information Technology</option><option>Biotechnology</option><option>MBA / Management</option><option>Other</option></select>
+          <div class="err-msg" id="err-dept"></div>
+        </div>
+        <div class="fg"><label>Phone Number</label><input type="tel" id="phone" placeholder="+91 98765 43210"/></div>
+        <div class="fg">
+          <label>Preferred Clubs * (select at least one)</label>
+          <div class="chk-row" id="clubChk"></div>
+          <div class="err-msg" id="err-clubs"></div>
+        </div>
+        <div class="fg"><label>Register for Event (optional)</label>
+          <select id="eventSel"><option value="">No event (club membership only)</option></select>
+        </div>
+        <div class="fg"><label>Why do you want to join? *</label><textarea id="reason" placeholder="Tell us about your interests and goals..."></textarea><div class="err-msg" id="err-reason"></div></div>
+        <div class="fg"><label>Previous Experience / Skills</label><input type="text" id="skills" placeholder="e.g. Python, Graphic Design, Public Speaking"/></div>
+        <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+          <div class="spinner" id="submitSpinner"></div>
+          <span id="submitText">Submit Application 🚀</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ════ ADMIN ════ -->
+<div id="page-admin" class="page">
+  <section>
+    <div class="admin-header">
+      <div>
+        <div class="s-tag">Admin Panel</div>
+        <h2 class="s-title" style="margin-bottom:0">Dashboard</h2>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-nav outline" onclick="exportCSV()">📥 Export CSV</button>
+        <button class="btn-nav outline" onclick="clearAll()" style="border-color:rgba(239,68,68,.3);color:var(--danger)">🗑️ Clear All</button>
+      </div>
+    </div>
+    <div class="admin-cards">
+      <div class="admin-stat a1"><div class="num" id="adm-total">0</div><div class="lbl">Total Registrations</div></div>
+      <div class="admin-stat a2"><div class="num" id="adm-pending">0</div><div class="lbl">Pending Review</div></div>
+      <div class="admin-stat a3"><div class="num" id="adm-approved">0</div><div class="lbl">Approved</div></div>
+      <div class="admin-stat a4"><div class="num" id="adm-events">0</div><div class="lbl">Event Registrations</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-head">
+        <h3>Registrations</h3>
+        <input class="search-box" id="adminSearch" placeholder="Search by name, email…" oninput="renderAdmin()"/>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Name</th><th>Reg No.</th><th>Year</th><th>Clubs</th><th>Event</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div class="ft-brand">
+      <span class="logo">SRM<span>HUB</span></span>
+      <p>Empowering SRM students to discover their passion, build skills, and connect with their community through vibrant club culture.</p>
+    </div>
+    <div class="ft-col">
+      <h4>Clubs</h4>
+      <a onclick="showPage('clubs')">Technical Clubs</a>
+      <a onclick="showPage('clubs')">Arts & Culture</a>
+      <a onclick="showPage('clubs')">Sports Clubs</a>
+      <a onclick="showPage('clubs')">Social Impact</a>
+    </div>
+    <div class="ft-col">
+      <h4>Quick Links</h4>
+      <a onclick="showPage('clubs')">Explore Clubs</a>
+      <a onclick="showPage('events')">Events</a>
+      <a onclick="showPage('register')">Register</a>
+      <a onclick="showPage('advantages')">Benefits</a>
+    </div>
+    <div class="ft-col">
+      <h4>Contact</h4>
+      <a>studenthub@srmist.edu.in</a>
+      <a>Student Affairs Office</a>
+      <a>Kattankulathur Campus</a>
+      <a>Tamil Nadu, India</a>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <span>© 2025 SRM Hub. All rights reserved.</span>
+    <span>Built with ❤️ for SRM Students</span>
+  </div>
+</footer>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-ov" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <h3>Application Submitted!</h3>
+    <span class="modal-id" id="modalId"></span>
+    <p>Welcome to the SRM Hub community! Your coordinator will reach out to <strong id="modalEmail"></strong> within 24 hours. Save your registration ID above.</p>
+    <button class="modal-close" onclick="closeModal()">Awesome, got it!</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const CLUBS = [
+  {cat:'tech',icon:'⚙️',name:'IEEE Student Branch',desc:'Explore cutting-edge engineering through workshops, paper presentations and national competitions.',tags:['Circuits','IoT','AI/ML'],members:240,color:'#3caaff'},
+  {cat:'tech',icon:'💻',name:'Coding Club',desc:'Competitive programming, hackathons, and open-source contributions. Build real-world projects.',tags:['Python','DSA','Hackathons'],members:320,color:'#e8ff3c'},
+  {cat:'tech',icon:'🤖',name:'Robotics Club',desc:'Design and program robots from scratch. Participate in national robotics championships.',tags:['Arduino','ROS','Embedded'],members:150,color:'#ff4f7a'},
+  {cat:'tech',icon:'🌐',name:'Web Dev Society',desc:'Full-stack development, UI/UX design, and product building. Launch real products for real users.',tags:['React','Node','Design'],members:180,color:'#b97cff'},
+  {cat:'tech',icon:'🔐',name:'Cybersecurity Club',desc:'Ethical hacking, CTF challenges, and secure coding practices. Protect the digital world.',tags:['Ethical Hacking','CTF','Networks'],members:130,color:'#ff4f7a'},
+  {cat:'arts',icon:'🎭',name:'Drama Club',desc:'Script writing, stage performances, and cultural showcases. Experience live theatre on campus.',tags:['Theatre','Script','Performance'],members:120,color:'#fbbf24'},
+  {cat:'arts',icon:'🎵',name:'Music Society',desc:'Vocal and instrumental training, band formation, and performances at college events.',tags:['Vocals','Guitar','Fusion'],members:160,color:'#f97316'},
+  {cat:'arts',icon:'💃',name:'Dance Troupe',desc:'Classical, folk, and western dance styles. Compete at inter-college dance championships.',tags:['Bharatanatyam','Hip-Hop','Freestyle'],members:140,color:'#ec4899'},
+  {cat:'arts',icon:'🎨',name:'Fine Arts Club',desc:'Painting, sketching, pottery, and digital art. Showcase your creativity at exhibitions.',tags:['Painting','Digital Art','Craft'],members:90,color:'#06b6d4'},
+  {cat:'sports',icon:'⚽',name:'Football Club',desc:'Organized training, inter-college tournaments, and fitness regimes. Represent SRM.',tags:['Football','Fitness','Tournaments'],members:200,color:'#22c55e'},
+  {cat:'sports',icon:'🏸',name:'Badminton Club',desc:'Court training, tournaments, and coaching by certified trainers. Play at district level.',tags:['Badminton','Fitness','Strategy'],members:110,color:'#e8ff3c'},
+  {cat:'sports',icon:'🏊',name:'Aquatics Club',desc:'Swimming, water polo, and lifesaving skills. Compete in university swimming championships.',tags:['Swimming','Water Polo','Fitness'],members:80,color:'#3caaff'},
+  {cat:'sports',icon:'🏀',name:'Basketball Club',desc:'Training camps, scrimmages, and competitive play at state-level university leagues.',tags:['Basketball','Teamwork','Fitness'],members:95,color:'#f97316'},
+  {cat:'social',icon:'🌱',name:'NSS Unit',desc:'National Service Scheme — community development, blood donation drives, and rural outreach.',tags:['Community','Environment','Health'],members:300,color:'#4ade80'},
+  {cat:'social',icon:'🤝',name:'Rotaract Club',desc:'Youth leadership and service. Collaborate on social impact projects locally and internationally.',tags:['Leadership','Service','Global'],members:170,color:'#f59e0b'},
+  {cat:'social',icon:'♀️',name:'Women Empowerment Cell',desc:'Workshops, mentorship, and awareness campaigns focused on gender equality and women leadership.',tags:['Empowerment','Mentorship','Awareness'],members:130,color:'#ff4f7a'},
+  {cat:'media',icon:'📸',name:'Photography Club',desc:'DSLR techniques, photo walks, and photo journalism for college publications.',tags:['DSLR','Editing','Journalism'],members:100,color:'#b97cff'},
+  {cat:'media',icon:'🎬',name:'Film Society',desc:'Filmmaking, screenwriting, editing and film appreciation. Participate in film festivals.',tags:['Filmmaking','Editing','Screenwriting'],members:95,color:'#f97316'},
+  {cat:'media',icon:'📰',name:'Media & Press Club',desc:'College journalism, blogging, podcasting and social media content creation.',tags:['Journalism','Podcast','Social Media'],members:115,color:'#06b6d4'},
+  {cat:'leadership',icon:'🚀',name:'Entrepreneurship Cell',desc:'Build startups, pitch to investors, and connect with successful founders.',tags:['Startups','VC','Innovation'],members:210,color:'#e8ff3c'},
+  {cat:'leadership',icon:'🏛️',name:'Model UN Club',desc:'Debate global issues, represent countries, and develop diplomacy and public speaking.',tags:['MUN','Debate','Diplomacy'],members:135,color:'#3caaff'},
+  {cat:'leadership',icon:'📊',name:'Finance & Investment Club',desc:'Stock markets, case studies, and investment analysis. Build your financial acumen.',tags:['Finance','Stocks','Case Studies'],members:145,color:'#fbbf24'},
+];
+
+const EVENTS = [
+  {id:'ev1',title:'HackSRM 7.0',date:'Apr 12–14, 2025',desc:'48-hour flagship hackathon with ₹5 Lakh prize pool.',loc:'Main Auditorium',type:'Hackathon',spots:200,c1:'#e8ff3c',c2:'#3caaff'},
+  {id:'ev2',title:'Cultural Fiesta',date:'Apr 20, 2025',desc:'Annual cultural extravaganza featuring dance, music, drama competitions.',loc:'Open Air Theatre',type:'Cultural',spots:500,c1:'#ff4f7a',c2:'#f97316'},
+  {id:'ev3',title:'TechTalks 2025',date:'May 3, 2025',desc:'Industry leaders share insights on AI, Cloud, and Entrepreneurship.',loc:'Seminar Hall A',type:'Conference',spots:150,c1:'#3caaff',c2:'#b97cff'},
+  {id:'ev4',title:'Robotics Showdown',date:'May 17, 2025',desc:'Line follower, sumo bots and drone racing championship.',loc:'Engineering Block',type:'Competition',spots:80,c1:'#b97cff',c2:'#ff4f7a'},
+  {id:'ev5',title:'Photography Walk',date:'Apr 27, 2025',desc:'Campus photo walk followed by exhibition judged by professionals.',loc:'SRM Campus',type:'Workshop',spots:60,c1:'#fbbf24',c2:'#f97316'},
+  {id:'ev6',title:'Startup Pitch Day',date:'Jun 5, 2025',desc:'Present your startup idea to angel investors. Top 3 get seed funding.',loc:'Innovation Hub',type:'E-Cell',spots:40,c1:'#4ade80',c2:'#06b6d4'},
+];
+
+// ══════════════════════════════════════════
+// DATABASE (localStorage)
+// ══════════════════════════════════════════
+function getDB(){try{return JSON.parse(localStorage.getItem('srmhub_regs')||'[]')}catch{return[]}}
+function saveDB(d){localStorage.setItem('srmhub_regs',JSON.stringify(d))}
+function getEventDB(){try{return JSON.parse(localStorage.getItem('srmhub_events')||'{}')}catch{return{}}}
+function saveEventDB(d){localStorage.setItem('srmhub_events',JSON.stringify(d))}
+function genId(){return 'SRM'+Date.now().toString(36).toUpperCase().slice(-6)}
+
+// ══════════════════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════════════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='admin')renderAdmin();
+  if(name==='home')updateStats();
+}
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open')}
+
+// ══════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════
+function updateStats(){
+  const db=getDB();
+  document.getElementById('stat-regs').textContent=db.length;
+}
+
+// ══════════════════════════════════════════
+// CLUBS RENDER
+// ══════════════════════════════════════════
+function catLabel(c){return{tech:'Technical',arts:'Arts & Culture',sports:'Sports',social:'Social Impact',media:'Media',leadership:'Leadership'}[c]}
+function renderClubs(filter='all'){
+  const list=filter==='all'?CLUBS:CLUBS.filter(c=>c.cat===filter);
+  document.getElementById('clubsGrid').innerHTML=list.map(c=>`
+    <div class="club-card" style="--cc:${c.color}18">
+      <div class="cc-icon">${c.icon}</div>
+      <div class="cc-cat" style="color:${c.color}">${catLabel(c.cat)}</div>
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-desc">${c.desc}</div>
+      <div class="cc-tags">${c.tags.map(t=>`<span class="cc-tag">${t}</span>`).join('')}</div>
+      <div class="cc-footer">
+        <span class="cc-members">👥 ${c.members} members</span>
+        <button class="cc-join" onclick="quickJoin('${c.name}')">Join →</button>
+      </div>
+    </div>
+  `).join('');
+}
+function filterClubs(cat,btn){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderClubs(cat);
+}
+function quickJoin(name){
+  showPage('register');
+  setTimeout(()=>{
+    document.querySelectorAll('.chk-item').forEach(el=>{
+      if(el.dataset.name===name){el.classList.add('on')}
+    });
+  },200);
+}
+
+// ══════════════════════════════════════════
+// EVENTS RENDER
+// ══════════════════════════════════════════
+function getEventSpots(id){
+  const db=getDB();
+  return db.filter(r=>r.event===id).length;
+}
+function renderEvents(){
+  const evDB=getEventDB();
+  document.getElementById('eventsGrid').innerHTML=EVENTS.map(e=>{
+    const taken=getEventSpots(e.id);
+    const left=e.spots-taken;
+    const full=left<=0;
+    return `
+    <div class="ev-card">
+      <div class="ev-banner" style="--ec1:${e.c1};--ec2:${e.c2}"></div>
+      <div class="ev-body">
+        <div class="ev-date">📅 ${e.date}</div>
+        <div class="ev-title">${e.title}</div>
+        <div class="ev-desc">${e.desc}</div>
+        <div class="ev-meta">
+          <span class="ev-tag">📍 ${e.loc}</span>
+          <span class="ev-tag">🏷️ ${e.type}</span>
+        </div>
+        <div class="ev-spots ${full?'full':'avail'}">${full?'🔴 Fully Booked':'🟢 '+left+' spots left'}</div>
+        <button class="ev-btn" onclick="eventRegBtn('${e.id}','${e.title}')" ${full?'disabled':''}>
+          ${full?'Event Full':'Register for Event →'}
+        </button>
+      </div>
+    </div>`
+  }).join('');
+}
+function eventRegBtn(id,title){
+  showPage('register');
+  setTimeout(()=>{
+    const sel=document.getElementById('eventSel');
+    for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===id){sel.selectedIndex=i;break}}
+  },200);
+}
+
+// ══════════════════════════════════════════
+// FORM
+// ══════════════════════════════════════════
+function buildChkBoxes(){
+  const row=document.getElementById('clubChk');
+  const picks=['Coding Club','IEEE Student Branch','Robotics Club','Web Dev Society','Drama Club','Music Society','Dance Troupe','E-Cell','Photography Club','Model UN Club','NSS Unit','Football Club','Cybersecurity Club','Film Society'];
+  row.innerHTML=picks.map(n=>`<div class="chk-item" data-name="${n}" onclick="toggleChk(this)">${n}</div>`).join('');
+}
+function toggleChk(el){el.classList.toggle('on')}
+function getSelectedClubs(){return [...document.querySelectorAll('.chk-item.on')].map(e=>e.dataset.name)}
+
+function buildEventSelect(){
+  const sel=document.getElementById('eventSel');
+  sel.innerHTML='<option value="">No event (club membership only)</option>'+EVENTS.map(e=>`<option value="${e.id}">${e.title} — ${e.date}</option>`).join('');
+}
+
+function setErr(id,msg){
+  const el=document.getElementById('err-'+id);
+  if(el)el.textContent=msg;
+  const inp=document.getElementById(id);
+  if(inp){if(msg)inp.classList.add('err');else inp.classList.remove('err')}
+}
+function clearErrors(){['fname','lname','email','regno','year','dept','reason','clubs'].forEach(id=>{setErr(id,'');const el=document.getElementById(id);if(el)el.classList.remove('err')})}
+
+function validateForm(){
+  let ok=true;
+  clearErrors();
+  const f=id=>document.getElementById(id)?.value?.trim();
+  if(!f('fname')){setErr('fname','Required');ok=false}
+  if(!f('lname')){setErr('lname','Required');ok=false}
+  const email=f('email');
+  if(!email){setErr('email','Required');ok=false}
+  else if(!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)){setErr('email','Enter a valid email');ok=false}
+  if(!f('regno')){setErr('regno','Required');ok=false}
+  if(!f('year')){setErr('year','Required');ok=false}
+  if(!f('dept')){setErr('dept','Required');ok=false}
+  if(!f('reason')){setErr('reason','Required');ok=false}
+  if(getSelectedClubs().length===0){setErr('clubs','Select at least one club');ok=false}
+  return ok;
+}
+
+async function submitForm(){
+  if(!validateForm())return;
+  const btn=document.getElementById('submitBtn');
+  const spinner=document.getElementById('submitSpinner');
+  const txt=document.getElementById('submitText');
+  btn.disabled=true;spinner.style.display='block';txt.textContent='Processing...';
+
+  const eventId=document.getElementById('eventSel').value;
+  if(eventId){
+    const taken=getEventSpots(eventId);
+    const ev=EVENTS.find(e=>e.id===eventId);
+    if(ev&&taken>=ev.spots){
+      toast('This event is fully booked. Please choose another.','error');
+      btn.disabled=false;spinner.style.display='none';txt.textContent='Submit Application 🚀';
+      return;
+    }
+  }
+
+  // Simulate processing delay
+  await new Promise(r=>setTimeout(r,1200));
+
+  const reg={
+    id:genId(),
+    fname:document.getElementById('fname').value.trim(),
+    lname:document.getElementById('lname').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    regno:document.getElementById('regno').value.trim(),
+    year:document.getElementById('year').value,
+    dept:document.getElementById('dept').value,
+    phone:document.getElementById('phone').value.trim(),
+    clubs:getSelectedClubs(),
+    event:eventId,
+    reason:document.getElementById('reason').value.trim(),
+    skills:document.getElementById('skills').value.trim(),
+    status:'pending',
+    createdAt:new Date().toISOString()
+  };
+
+  const db=getDB();
+  db.push(reg);
+  saveDB(db);
+
+  btn.disabled=false;spinner.style.display='none';txt.textContent='Submit Application 🚀';
+
+  document.getElementById('modalId').textContent=reg.id;
+  document.getElementById('modalEmail').textContent=reg.email;
+  document.getElementById('modal').classList.add('show');
+
+  // Reset
+  ['fname','lname','email','regno','phone','reason','skills'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('year').value='';
+  document.getElementById('dept').value='';
+  document.getElementById('eventSel').value='';
+  document.querySelectorAll('.chk-item').forEach(e=>e.classList.remove('on'));
+  updateStats();
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+// ══════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════
+function renderAdmin(){
+  const db=getDB();
+  const q=(document.getElementById('adminSearch')?.value||'').toLowerCase();
+  const filtered=db.filter(r=>
+    r.fname?.toLowerCase().includes(q)||
+    r.lname?.toLowerCase().includes(q)||
+    r.email?.toLowerCase().includes(q)||
+    r.regno?.toLowerCase().includes(q)
+  );
+
+  document.getElementById('adm-total').textContent=db.length;
+  document.getElementById('adm-pending').textContent=db.filter(r=>r.status==='pending').length;
+  document.getElementById('adm-approved').textContent=db.filter(r=>r.status==='approved').length;
+  document.getElementById('adm-events').textContent=db.filter(r=>r.event).length;
+
+  const body=document.getElementById('adminBody');
+  if(!filtered.length){
+    body.innerHTML=`<tr><td colspan="8" class="empty-row">No registrations found</td></tr>`;
+    return;
+  }
+  body.innerHTML=filtered.map(r=>{
+    const evName=r.event?EVENTS.find(e=>e.id===r.event)?.title||'—':'—';
+    return `<tr>
+      <td style="font-family:'Bebas Neue',sans-serif;color:var(--accent);letter-spacing:1px">${r.id}</td>
+      <td>${r.fname} ${r.lname}</td>
+      <td style="font-family:monospace;font-size:.8rem">${r.regno}</td>
+      <td>${r.year}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.clubs?.join(', ')}">${r.clubs?.join(', ')||'—'}</td>
+      <td>${evName}</td>
+      <td><span class="status-badge ${r.status}">${r.status}</span></td>
+      <td><div class="action-btns">
+        <button class="act-btn approve" onclick="setStatus('${r.id}','approved')">✓</button>
+        <button class="act-btn reject" onclick="setStatus('${r.id}','rejected')">✗</button>
+        <button class="act-btn delete" onclick="deleteReg('${r.id}')">🗑</button>
+      </div></td>
+    </tr>`
+  }).join('');
+}
+
+function setStatus(id,status){
+  const db=getDB();
+  const i=db.findIndex(r=>r.id===id);
+  if(i>-1){db[i].status=status;saveDB(db);renderAdmin();toast(`Registration ${status}`,'success')}
+}
+function deleteReg(id){
+  if(!confirm('Delete this registration?'))return;
+  const db=getDB().filter(r=>r.id!==id);
+  saveDB(db);renderAdmin();toast('Registration deleted','info');
+}
+function clearAll(){
+  if(!confirm('Clear ALL registrations? This cannot be undone.'))return;
+  saveDB([]);renderAdmin();updateStats();toast('All registrations cleared','info');
+}
+function exportCSV(){
+  const db=getDB();
+  if(!db.length){toast('No data to export','error');return}
+  const header=['ID','First Name','Last Name','Email','Reg No','Year','Dept','Phone','Clubs','Event','Status','Date'];
+  const rows=db.map(r=>[
+    r.id,r.fname,r.lname,r.email,r.regno,r.year,r.dept,r.phone||'',
+    (r.clubs||[]).join(';'),
+    r.event?EVENTS.find(e=>e.id===r.event)?.title||'':'',
+    r.status,new Date(r.createdAt).toLocaleDateString()
+  ].map(v=>`"${v}"`).join(','));
+  const csv=[header.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='srmhub_registrations.csv';a.click();
+  toast('CSV exported successfully','success');
+}
+
+// ══════════════════════════════════════════
+// AI RECOMMENDER (Anthropic API)
+// ══════════════════════════════════════════
+async function getAIRec(){
+  const input=document.getElementById('aiInput').value.trim();
+  if(!input){toast('Please describe your interests first','error');return}
+  const btn=document.getElementById('aiBtnHome');
+  btn.disabled=true;btn.textContent='Thinking...';
+
+  const result=document.getElementById('aiResult');
+  const aiText=document.getElementById('aiText');
+  result.style.display='block';
+  aiText.innerHTML='<div class="ai-typing"><span></span><span></span><span></span></div>';
+
+  const clubList=CLUBS.map(c=>`${c.name} (${catLabel(c.cat)}): ${c.desc}`).join('\n');
+  const prompt=`You are a helpful student advisor at SRM University. Based on the student's interests/goals below, recommend 3-4 clubs from this list and explain briefly why each fits them.
+
+Student interests: "${input}"
+
+Available clubs:
+${clubList}
+
+Respond in a friendly, encouraging tone. Format: For each club, give the name in bold-like text using ** and 1-2 sentences why it suits them. Keep it under 180 words.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.[0]?.text||'Could not get recommendations. Please try again.';
+    // Format **bold** -> styled
+    const formatted=text.replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--text)">$1</strong>');
+    aiText.innerHTML=`<p>${formatted.replace(/\n/g,'<br/>')}</p>`;
+  }catch(e){
+    aiText.innerHTML='<p>AI recommendation failed. Please check your connection.</p>';
+  }
+  btn.disabled=false;btn.textContent='✨ Recommend';
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg,type='info'){
+  const container=document.getElementById('toastContainer');
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`${icons[type]||'ℹ️'} ${msg}`;
+  container.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400)},3000);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+renderClubs();
+renderEvents();
+buildChkBoxes();
+buildEventSelect();
+updateStats();
+</script>
+</body>
+</html>
